@@ -2,8 +2,8 @@
 DP-SPRT: Differentially Private Sequential Probability Ratio Tests
 
 Implementation of Michel, Basu and Kaufmann, AISTATS 2026 (arXiv:2508.06377).
-Five sequential tests for two simple Bernoulli hypotheses, one non-private and
-four differentially private, plus the OutsideInterval mechanism they are built
+Four sequential tests for two simple Bernoulli hypotheses, one non-private and
+three differentially private, plus the OutsideInterval mechanism they are built
 on, exposed as a primitive in its own right.
 
 Sampling caveat: noise is drawn with numpy floating-point arithmetic and a
@@ -29,15 +29,14 @@ Quick Start:
 Algorithm Variants:
     - ClassicalSPRT: Non-private baseline (Wald's SPRT)
     - DPSPRT: DP-SPRT with Laplace noise (pure ε-DP)
-    - DPSPRTSubsampled: DP-SPRT with subsampling amplification
     - DPSPRTTuned: DP-SPRT with tunable optimization parameters
     - DPSPRTGaussian: DP-SPRT with Gaussian noise ((ε,δ)-DP)
 
 Privacy Guarantees:
     Every DP variant instantiates the OutsideInterval mechanism, which is
     (eps_Z + eps_Y)-DP by Theorem 1(i) of the paper, where Z is the threshold
-    noise and Y the per-query noise.  DPSPRT, DPSPRTTuned and DPSPRTSubsampled
-    use Laplace noise and give pure eps-DP.  DPSPRTGaussian uses Gaussian
+    noise and Y the per-query noise.  DPSPRT and DPSPRTTuned use Laplace
+    noise and give pure eps-DP.  DPSPRTGaussian uses Gaussian
     noise, for which Theorem 1(ii) gives a Renyi DP profile that converts to
     (eps, delta)-DP.
 
@@ -59,7 +58,6 @@ from .api import (
     DPSPRT,
     ClassicalSPRT,
     DPSPRTGaussian,
-    DPSPRTSubsampled,
     DPSPRTTuned,
     OutsideInterval,
     run_sprt_on_batch,
@@ -79,7 +77,6 @@ from .core import (
     classical_sprt,
     dp_sprt_gaussian,
     dp_sprt_laplace,
-    dp_sprt_subsampled,
     dp_sprt_tuned,
 )
 
@@ -87,7 +84,6 @@ __all__ = [
     # Main algorithm classes
     "ClassicalSPRT",
     "DPSPRT",
-    "DPSPRTSubsampled",
     "DPSPRTTuned",
     "DPSPRTGaussian",
     "OutsideInterval",
@@ -101,7 +97,6 @@ __all__ = [
     # Core functions for advanced users
     "classical_sprt",
     "dp_sprt_laplace",
-    "dp_sprt_subsampled",
     "dp_sprt_tuned",
     "dp_sprt_gaussian",
 ]
@@ -123,7 +118,6 @@ def list_algorithms():
     algorithms = {
         "ClassicalSPRT": "Non-private Wald SPRT (baseline)",
         "DPSPRT": "DP-SPRT with Laplace noise (pure ε-DP)",
-        "DPSPRTSubsampled": "DP-SPRT with subsampling amplification",
         "DPSPRTTuned": "DP-SPRT with tunable parameters c₁, c₂",
         "DPSPRTGaussian": "DP-SPRT with Gaussian noise ((ε,δ)-DP)",
         "OutsideInterval": "ε-DP continual-observation primitive (paper Algorithm 2)",

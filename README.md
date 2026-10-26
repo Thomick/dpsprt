@@ -50,18 +50,14 @@ decision, stopping_time, state = run_sprt_on_batch(test, data)
 | `DPSPRT`             | ε-DP                | Laplace noise                                          |
 | `DPSPRTGaussian`     | (ε, δ)-DP           | Gaussian noise, via the paper's RDP profile            |
 | `DPSPRTTuned`        | ε-DP                | scales the threshold by c₁ and the correction by c₂     |
-| `DPSPRTSubsampled`   | ε-DP                | Bernoulli subsampling at rate r = min(1, √(ε/10))      |
 
-All five instantiate the OutsideInterval mechanism, which is `(ε_Z + ε_Y)`-DP by
+All four instantiate the OutsideInterval mechanism, which is `(ε_Z + ε_Y)`-DP by
 Theorem 1(i) of the paper. Each has a one-shot vectorized counterpart in
 `dpsprt.core.algorithms` (`dp_sprt_laplace`, `dp_sprt_gaussian`, …).
 
 Notation follows the paper. `C(n, δ)` is the correction function, `γ` the error
 allocation between SPRT error and privacy noise (fixed here at `max(0.5, 1 − 1/ε)`),
-`Z` the threshold noise drawn once, `Y_n` the per-step query noise, and `r` the
-subsampling rate. `DPSPRTSubsampled` divides by the realised subsample count `M_n`,
-following the subsampling appendix rather than the deterministic `r·n` used by the
-JAX code that produced the paper's figures.
+`Z` the threshold noise drawn once, and `Y_n` the per-step query noise.
 
 `DPSPRTTuned`'s `c₂` is the paper's `κ`, the factor scaling `C(n, δ)`. Privacy holds
 for every `c₂ > 0`, since the noise is untouched; only the `(α, β)` guarantee needs

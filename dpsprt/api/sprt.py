@@ -11,7 +11,6 @@ import numpy as np
 from ..core.sprt import DPSPRT as CoreDPSPRT
 from ..core.sprt import ClassicalSPRT as CoreClassicalSPRT
 from ..core.sprt import DPSPRTGaussian as CoreDPSPRTGaussian
-from ..core.sprt import DPSPRTSubsampled as CoreDPSPRTSubsampled
 from ..core.sprt import DPSPRTTuned as CoreDPSPRTTuned
 from .parameters import (
     DPSPRTGaussianParameters,
@@ -124,25 +123,6 @@ class DPSPRTTuned(BaseSPRT):
         self.params = DPSPRTTunedParameters(mu0, mu1, alpha, beta, epsilon, c1, c2)
         super().__init__(
             CoreDPSPRTTuned(mu0, mu1, alpha, beta, epsilon, c1, c2, random_seed),
-            is_dp_algorithm=True,
-        )
-
-
-class DPSPRTSubsampled(BaseSPRT):
-    """ε-DP SPRT with Bernoulli subsampling."""
-
-    def __init__(
-        self,
-        mu0: float,
-        mu1: float,
-        alpha: float,
-        beta: float,
-        epsilon: float,
-        random_seed: Optional[int] = None,
-    ):
-        self.params = DPSPRTParameters(mu0, mu1, alpha, beta, epsilon)
-        super().__init__(
-            CoreDPSPRTSubsampled(mu0, mu1, alpha, beta, epsilon, random_seed),
             is_dp_algorithm=True,
         )
 

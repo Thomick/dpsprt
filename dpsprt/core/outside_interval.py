@@ -7,7 +7,7 @@ by both comparisons, which is what makes the mechanism (eps_Z + eps_Y)-DP instea
 of costing two independent AboveThreshold instances.  Per-query noise is fresh at
 every step.
 
-dpsprt_interval_check() is a stateless helper shared by all four DP-SPRT variants.
+dpsprt_interval_check() is a stateless helper shared by all three DP-SPRT variants.
 """
 
 from typing import Callable, Tuple
@@ -91,7 +91,7 @@ def dpsprt_interval_check(
     lower_threshold: float,
     upper_threshold: float,
 ) -> tuple:
-    """DPSPRT stopping-condition check (shared by all four DP-SPRT variants).
+    """DPSPRT stopping-condition check (shared by all three DP-SPRT variants).
 
     Returns (stopped, side):
       side =  1 → accept H₁ (noisy_query_h1 ≥ upper_threshold)

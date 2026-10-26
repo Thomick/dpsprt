@@ -20,7 +20,6 @@ from .sprt import (
     BaseSPRT,
     ClassicalSPRT,
     DPSPRTGaussian,
-    DPSPRTSubsampled,
     DPSPRTTuned,
     run_streaming_sprt_on_batch,
 )
@@ -32,7 +31,6 @@ __all__ = [
     "BaseSPRT",
     "ClassicalSPRT",
     "DPSPRT",
-    "DPSPRTSubsampled",
     "DPSPRTTuned",
     "DPSPRTGaussian",
     "OutsideInterval",

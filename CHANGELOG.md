@@ -2,6 +2,12 @@
 
 This project follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Removed
+
+- `DPSPRTSubsampled` and `dp_sprt_subsampled`. The subsampled statistic is the mean of the `M_n` retained observations, so its sensitivity is `1/M_n`, but the noise was scaled by `1/n`. The variant was not `eps`-DP. Thanks to Ben Jacobsen for the report.
+
 ## [1.2.0] - 2026-09-09
 
 First release on PyPI. Versions 1.0.0 and 1.1.0 existed only in the repository and were never published.

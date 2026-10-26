@@ -18,7 +18,7 @@ from collections import Counter
 import numpy as np
 import pytest
 
-from dpsprt import DPSPRT, DPSPRTGaussian, DPSPRTSubsampled
+from dpsprt import DPSPRT, DPSPRTGaussian
 
 pytestmark = pytest.mark.slow
 
@@ -126,18 +126,3 @@ def test_dpsprt_gaussian_empirical_eps_delta_dp():
 
     counts_a, counts_b = _outcome_counts(run_one, data_a, data_b)
     _assert_consistent_with_epsilon(counts_a, counts_b, eps, 0.5, "DPSPRTGaussian")
-
-
-def test_dpsprt_subsampled_empirical_dp_neighbours():
-    """Pure eps-DP sanity check for DPSPRTSubsampled."""
-    eps = 1.0
-    data_a, data_b = _neighbouring_datasets()
-
-    def run_one(data, seed):
-        return _to_outcome(
-            DPSPRTSubsampled(mu0=0.3, mu1=0.7, alpha=0.1, beta=0.1, epsilon=eps, random_seed=seed),
-            data,
-        )
-
-    counts_a, counts_b = _outcome_counts(run_one, data_a, data_b)
-    _assert_consistent_with_epsilon(counts_a, counts_b, eps, 0.5, "DPSPRTSubsampled")

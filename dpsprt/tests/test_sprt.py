@@ -12,7 +12,6 @@ from dpsprt import (
     DPSPRT,
     ClassicalSPRT,
     DPSPRTGaussian,
-    DPSPRTSubsampled,
     DPSPRTTuned,
     run_sprt_on_batch,
 )
@@ -218,23 +217,6 @@ class TestStateManagement:
         assert decision_again == final_decision
 
 
-class TestSubsampling:
-    """Test subsampling-specific functionality."""
-
-    def test_subsampling_decisions_stay_out_of_public_state(self):
-        """Per-step inclusion decisions must not reach get_state()."""
-        test = DPSPRTSubsampled(
-            mu0=0.4, mu1=0.6, alpha=0.05, beta=0.05, epsilon=2.0, random_seed=42
-        )
-        for i in range(20):
-            test.add_sample(1 if i % 2 == 0 else 0)
-
-        state = test.get_state()
-        for key in ("subsampling_decisions", "subsampled_count", "noisy_means"):
-            assert key not in state, f"privacy-leaking key in public state: {key}"
-        assert not hasattr(test, "get_subsampling_info")
-
-
 class TestTuned:
     """Test tuned DP-SPRT functionality."""
 
@@ -298,7 +280,6 @@ class TestPrivacyRestrictions:
                 mu0=0.4, mu1=0.6, alpha=0.05, beta=0.05, epsilon=1.0, delta=1e-5, random_seed=42
             ),
             DPSPRTTuned(mu0=0.4, mu1=0.6, alpha=0.05, beta=0.05, epsilon=1.0, random_seed=42),
-            DPSPRTSubsampled(mu0=0.4, mu1=0.6, alpha=0.05, beta=0.05, epsilon=1.0, random_seed=42),
         ]
 
         for algo in dp_algorithms:

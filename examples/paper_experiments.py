@@ -1,7 +1,7 @@
 """Reproduce the main experiments from the AISTATS 2026 paper.
 
-Fixed α=β; γ = max(0.5, 1−1/ε) and r = min(1,√(ε/10)) vary automatically
-with ε as implemented in the library.
+Fixed α=β; γ = max(0.5, 1−1/ε) varies automatically with ε as implemented
+in the library.
 
 Three panels matching the paper:
   1 — mean stopping time (H₁) vs ε
@@ -15,14 +15,14 @@ Usage:
 import matplotlib.pyplot as plt
 import numpy as np
 
-from dpsprt import DPSPRT, ClassicalSPRT, DPSPRTGaussian, DPSPRTSubsampled
+from dpsprt import DPSPRT, ClassicalSPRT, DPSPRTGaussian
 
 # ---------------------------------------------------------------------------
 # Experiment parameters — match paper run_all.py
 # ---------------------------------------------------------------------------
 MU0, MU1 = 0.3, 0.7
 DELTA = 1e-5
-ALPHA = BETA = 0.05  # fixed; γ and r are derived from ε internally
+ALPHA = BETA = 0.05  # fixed; γ is derived from ε internally
 
 EPSILONS = [0.1, 0.5, 1.0, 2.0, 5.0, 10.0, 25.0, 50.0, 100.0]
 
@@ -34,7 +34,6 @@ STYLES = {
     "Classical SPRT": dict(color="#1f77b4", marker="o", ls="-"),
     "DP-SPRT (Laplace)": dict(color="#ff7f0e", marker="s", ls="-"),
     "DP-SPRT (Gaussian)": dict(color="#9467bd", marker="*", ls="-"),
-    "DP-SPRT (Subsampled)": dict(color="#2ca02c", marker="D", ls="-"),
 }
 
 
@@ -44,7 +43,7 @@ STYLES = {
 
 
 def _make_alg(name, eps, seed):
-    # γ = max(0.5, 1−1/ε) and r = min(1,√(ε/10)) are computed internally
+    # γ = max(0.5, 1−1/ε) is computed internally
     if name == "Classical SPRT":
         return ClassicalSPRT(mu0=MU0, mu1=MU1, alpha=ALPHA, beta=BETA)
     if name == "DP-SPRT (Laplace)":
@@ -52,10 +51,6 @@ def _make_alg(name, eps, seed):
     if name == "DP-SPRT (Gaussian)":
         return DPSPRTGaussian(
             mu0=MU0, mu1=MU1, alpha=ALPHA, beta=BETA, epsilon=eps, delta=DELTA, random_seed=seed
-        )
-    if name == "DP-SPRT (Subsampled)":
-        return DPSPRTSubsampled(
-            mu0=MU0, mu1=MU1, alpha=ALPHA, beta=BETA, epsilon=eps, random_seed=seed
         )
     raise ValueError(name)
 

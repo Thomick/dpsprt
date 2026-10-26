@@ -6,7 +6,7 @@ from typing import Any
 import numpy as np
 import pytest
 
-from dpsprt import DPSPRT, ClassicalSPRT, DPSPRTGaussian, DPSPRTSubsampled, DPSPRTTuned
+from dpsprt import DPSPRT, ClassicalSPRT, DPSPRTGaussian, DPSPRTTuned
 
 
 def test_classical_sprt_accepts_h1_on_clear_h1_stream(bernoulli_stream):
@@ -158,48 +158,6 @@ def test_dpsprt_tuned_matches_dpsprt_at_unit_constants(bernoulli_stream):
     assert out_a == out_b, "DPSPRTTuned(c1=1,c2=1) differs from DPSPRT"
 
 
-def test_dpsprt_subsampled_accepts_correct_hypothesis(bernoulli_stream):
-    """DPSPRTSubsampled (eps=2) should mostly accept H1 on a stream from p=0.9."""
-    n_runs, correct = 200, 0
-    for seed in range(n_runs):
-        test = DPSPRTSubsampled(
-            mu0=0.3,
-            mu1=0.7,
-            alpha=0.05,
-            beta=0.05,
-            epsilon=2.0,
-            random_seed=seed,
-        )
-        for x in itertools.islice(bernoulli_stream(0.9), 10000):
-            can_stop, decision = test.add_sample(x)
-            if can_stop:
-                if decision == 1:
-                    correct += 1
-                break
-    assert correct / n_runs >= 0.80, f"Only {correct}/{n_runs} runs accepted H1 (subsampled)"
-
-
-def test_dpsprt_subsampled_accepts_h0_on_clear_h0_stream(bernoulli_stream):
-    """DPSPRTSubsampled (eps=2) should mostly accept H0 on a stream from p=0.1."""
-    n_runs, correct = 200, 0
-    for seed in range(n_runs):
-        test = DPSPRTSubsampled(
-            mu0=0.3,
-            mu1=0.7,
-            alpha=0.05,
-            beta=0.05,
-            epsilon=2.0,
-            random_seed=seed,
-        )
-        for x in itertools.islice(bernoulli_stream(0.1), 10000):
-            can_stop, decision = test.add_sample(x)
-            if can_stop:
-                if decision == -1:
-                    correct += 1
-                break
-    assert correct / n_runs >= 0.80, f"Only {correct}/{n_runs} runs accepted H0 (subsampled)"
-
-
 def test_dpsprt_laplace_refactor_matches_v1_0_0(bernoulli_stream):
     """Hash of decision sequences must match the pre-refactor baseline.
 
@@ -295,28 +253,6 @@ def test_dpsprt_tuned_snapshot():
     assert digest == "bd3df32ba81ae5f0748d662b31b11a250c3d6a62e3b3e8af30a9569b0501f679"
 
 
-def test_dpsprt_subsampled_snapshot():
-    digest = _decisions_hash(
-        lambda s: DPSPRTSubsampled(
-            mu0=0.3,
-            mu1=0.7,
-            alpha=0.05,
-            beta=0.05,
-            epsilon=1.0,
-            random_seed=s,
-        )
-    )
-    # Baseline updated after switching the M_n=0 fallback from a None
-    # placeholder (no noise drawn) to a neutral noisy_mean (noise drawn every
-    # step).  Old hash:
-    # 0c6877d4391cc2559c8ee5c59b7b86b8e53ba516a816d3644ec27af0ffe56660
-    # Baseline updated after correcting ZETA_S_VALUE from 5.591, which is
-    # zeta(1.2000), to zeta(1.1340) = 8.049572. The correction function grew
-    # and stopping times lengthened by about 4 percent. Old hash:
-    # 9e0444b30f813414ec154c978d90069356cfc44a137dfbc132a525ab4837d2ba
-    assert digest == "7627215303a69a2d0d467cc1ef534640c9608568cf66b9476195069a725b0d47"
-
-
 # ---------------------------------------------------------------------------
 # Behavioural tests for the issues fixed after the original code review.
 # ---------------------------------------------------------------------------
@@ -326,11 +262,10 @@ def test_reset_advances_rng_for_independent_trials():
     Otherwise reusing one seeded instance across trials gives every trial the
     same threshold noise Z, silently destroying trial independence.  We assert
     that consecutive reset() calls produce DIFFERENT _aux_z_unit draws for each
-    of the four core incremental classes.
+    of the three core incremental classes.
     """
     from dpsprt.core.sprt import DPSPRT as CoreDPSPRT
     from dpsprt.core.sprt import DPSPRTGaussian as CoreDPSPRTGaussian
-    from dpsprt.core.sprt import DPSPRTSubsampled as CoreDPSPRTSubsampled
     from dpsprt.core.sprt import DPSPRTTuned as CoreDPSPRTTuned
 
     builders: list = [
@@ -340,9 +275,6 @@ def test_reset_advances_rng_for_independent_trials():
         ),
         lambda: CoreDPSPRTTuned(
             mu0=0.3, mu1=0.7, alpha=0.05, beta=0.05, epsilon=1.0, c1=1.0, c2=1.0, random_seed=7
-        ),
-        lambda: CoreDPSPRTSubsampled(
-            mu0=0.3, mu1=0.7, alpha=0.05, beta=0.05, epsilon=1.0, random_seed=7
         ),
     ]
     for build in builders:
@@ -405,91 +337,3 @@ def test_functional_dp_sprt_tuned_uses_single_threshold_z():
     )
     products = np.arange(1, len(lap2) + 1) * lap2
     assert np.allclose(products, products[0])
-
-
-def test_functional_dp_sprt_subsampled_uses_single_threshold_z():
-    from dpsprt.core.algorithms import dp_sprt_subsampled
-
-    lap2 = _run_functional_and_get_aux_noise(
-        dp_sprt_subsampled,
-        mu0=0.3,
-        mu1=0.7,
-        alpha=0.05,
-        beta=0.05,
-        epsilon=1.0,
-    )
-    products = np.arange(1, len(lap2) + 1) * lap2
-    assert np.allclose(products, products[0])
-
-
-def test_subsampled_never_decides_before_first_inclusion():
-    """Before the first included sample (M_n = 0) the test must not be able to
-    stop, and the recorded noisy_mean must not depend on the data."""
-    from dpsprt.core.sprt import DPSPRTSubsampled as CoreSub
-
-    # eps small so inclusion is rare → many leading rejection steps.
-    inst_a = CoreSub(mu0=0.3, mu1=0.7, alpha=0.05, beta=0.05, epsilon=0.01, random_seed=11)
-    inst_b = CoreSub(mu0=0.3, mu1=0.7, alpha=0.05, beta=0.05, epsilon=0.01, random_seed=11)
-    # Feed two different data streams; before the first inclusion both
-    # instances must produce identical noisy_means and never report stopped.
-    for x_a, x_b in zip([0, 1, 0, 1, 0, 1, 0, 1], [1, 0, 1, 0, 1, 0, 1, 0]):
-        stop_a, _ = inst_a.add_sample(x_a)
-        stop_b, _ = inst_b.add_sample(x_b)
-        if inst_a.t_subsample > 0 or inst_b.t_subsample > 0:
-            break
-        assert not stop_a and not stop_b, "stopped before any sample was included"
-        assert (
-            inst_a.noisy_means[-1] == inst_b.noisy_means[-1]
-        ), "noisy_mean depends on data before the first inclusion"
-
-
-def test_functional_subsampled_never_decides_before_first_inclusion():
-    """The vectorized dp_sprt_subsampled must also suppress stopping at steps
-    where no sample has been included yet."""
-    from dpsprt.core.algorithms import dp_sprt_subsampled
-
-    # Construct a regime where epsilon → 0 makes inclusion vanishingly rare so
-    # that with high probability several leading steps have cumcount_included=0.
-    np.random.seed(0)
-    data = (np.random.rand(200) < 0.6).astype(int)
-    np.random.seed(7)
-    _, _, info = dp_sprt_subsampled(
-        data,
-        mu0=0.3,
-        mu1=0.7,
-        alpha=0.05,
-        beta=0.05,
-        epsilon=0.005,
-    )
-    include_mask = info["include_mask"]
-    samples_included = np.cumsum(include_mask)
-    no_sample_steps = samples_included == 0
-    if not no_sample_steps.any():
-        pytest.skip("test parameters did not produce any pre-inclusion steps")
-    cond0 = np.asarray(info["condition_0"])
-    cond1 = np.asarray(info["condition_1"])
-    assert not cond0[no_sample_steps].any(), "H0 stop allowed at M_n=0"
-    assert not cond1[no_sample_steps].any(), "H1 stop allowed at M_n=0"
-
-
-def test_subsampled_lists_aligned_in_length(bernoulli_stream):
-    """DPSPRTSubsampled.subsampling_decisions and .noisy_means must share length
-    so that list(zip(...)) does not misalign step indices."""
-    from dpsprt.core.sprt import DPSPRTSubsampled as CoreSub
-
-    test = CoreSub(
-        mu0=0.3,
-        mu1=0.7,
-        alpha=0.05,
-        beta=0.05,
-        epsilon=0.1,
-        random_seed=3,
-    )
-    for x in itertools.islice(bernoulli_stream(0.6), 500):
-        can_stop, _ = test.add_sample(x)
-        if can_stop:
-            break
-    assert len(test.subsampling_decisions) == len(test.noisy_means), (
-        f"length mismatch: {len(test.subsampling_decisions)} decisions "
-        f"vs {len(test.noisy_means)} noisy_means"
-    )

@@ -134,7 +134,7 @@ for i, query_value in enumerate(sensor_stream):
 
 ### (ii) DP-SPRT use case
 
-`DPSPRT`, `DPSPRTGaussian`, `DPSPRTTuned`, and `DPSPRTSubsampled` all share the
+`DPSPRT`, `DPSPRTGaussian` and `DPSPRTTuned` all share the
 same stopping check via the stateless helper
 `dpsprt.core.outside_interval.dpsprt_interval_check`:
 

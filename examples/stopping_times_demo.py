@@ -6,7 +6,6 @@ from dpsprt import (
     DPSPRT,
     ClassicalSPRT,
     DPSPRTGaussian,
-    DPSPRTSubsampled,
     DPSPRTTuned,
 )
 
@@ -56,7 +55,6 @@ def main():
                 "Gaussian ε=1, δ=1e-5",
                 DPSPRTGaussian(mu0, mu1, alpha, beta, 1.0, 1e-5, random_seed=42),
             ),
-            ("Subsampled ε=1", DPSPRTSubsampled(mu0, mu1, alpha, beta, 1.0, random_seed=42)),
         ]
         print(f"  {'Algorithm':<24} {'Stop':>6} {'Decision':>10}")
         for label, alg in algorithms:

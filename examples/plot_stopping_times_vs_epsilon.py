@@ -13,7 +13,6 @@ from dpsprt.api.sprt import (  # noqa: E402
     DPSPRT,
     ClassicalSPRT,
     DPSPRTGaussian,
-    DPSPRTSubsampled,
     DPSPRTTuned,
 )
 
@@ -34,7 +33,6 @@ def sweep(mu0, mu1, alpha, beta, epsilons, n_trials, max_samples, seed):
         "DP-SPRT (Laplace)": {},
         "DP-SPRT (Gaussian)": {},
         "DP-SPRT (Tuned)": {},
-        "DP-SPRT (Subsampled)": {},
     }
     for eps_idx, epsilon in enumerate(epsilons):
         print(f"ε = {epsilon}  ({eps_idx + 1}/{len(epsilons)})")
@@ -46,9 +44,6 @@ def sweep(mu0, mu1, alpha, beta, epsilons, n_trials, max_samples, seed):
             ),
             "DP-SPRT (Tuned)": DPSPRTTuned(
                 mu0, mu1, alpha, beta, epsilon, c1=0.5, c2=1.0, random_seed=seed + eps_idx
-            ),
-            "DP-SPRT (Subsampled)": DPSPRTSubsampled(
-                mu0, mu1, alpha, beta, epsilon, random_seed=seed + eps_idx
             ),
         }
         for name, alg in algorithms.items():
@@ -68,7 +63,6 @@ def plot(results, epsilons, output_path, mu0, mu1, alpha, beta):
         "DP-SPRT (Laplace)": {"color": "#ff7f0e", "marker": "s"},
         "DP-SPRT (Gaussian)": {"color": "#800080", "marker": "*"},
         "DP-SPRT (Tuned)": {"color": "#2ca02c", "marker": "^"},
-        "DP-SPRT (Subsampled)": {"color": "#d62728", "marker": "D"},
     }
     plt.figure(figsize=(10, 6))
     for name, style in styles.items():
