@@ -50,7 +50,7 @@ Run them from the repository root, for example:
     python examples/stopping_times_demo.py
 """
 
-__version__ = "1.2.0"
+__version__ = "2.0.0"
 __author__ = "Thomas Michel"
 
 # Import main API classes
